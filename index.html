@@ -117,6 +117,61 @@
       color: var(--accent);
       font-weight: 600;
     }
+    .pours-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+    .pours-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .pour-header, .pour-row {
+      display: grid;
+      grid-template-columns: 1.25fr 0.8fr 0.8fr 34px;
+      gap: 6px;
+      align-items: center;
+    }
+    .pour-header {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .pour-row { margin-bottom: 6px; }
+    .pour-row input {
+      padding: 8px 8px;
+      font-size: 0.85rem;
+      background: var(--card);
+    }
+    .pour-del {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border: 1px solid var(--danger-border);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .add-pour-btn {
+      margin-top: 4px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--badge-bg);
+      color: var(--accent);
+      border: 1px dashed var(--accent);
+      cursor: pointer;
+    }
     .timer-box {
       background: #100c0a;
       color: #f7efe8;
@@ -234,7 +289,29 @@
       flex-wrap: wrap;
       gap: 8px 14px;
     }
-    .notes { font-size: 0.92rem; margin: 6px 0 0; }
+    .pours-display {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .pours-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .pour-chip {
+      background: var(--badge-bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+    .pour-chip strong { color: var(--accent); }
+    .notes { font-size: 0.92rem; margin: 8px 0 0; }
     .empty { text-align: center; color: var(--muted); padding: 26px 12px; }
   </style>
 </head>
@@ -242,7 +319,7 @@
   <header>
     <div>
       <h1>Catatan Seduhan Kopi</h1>
-      <p>V60 & Espresso • Timer Seduh • Grinder • Origin & Roastery</p>
+      <p>V60 & Espresso • Timer • Tuangan • Grinder • Proses & Roastery</p>
     </div>
     <button class="theme-btn" type="button" id="themeBtn">☀️ Light</button>
   </header>
@@ -302,6 +379,26 @@
           </div>
         </div>
 
+        <div class="field">
+          <label for="process">Proses Pasca Panen</label>
+          <select id="process">
+            <option value="">— Pilih proses (opsional) —</option>
+            <option value="Washed">Washed</option>
+            <option value="Natural">Natural</option>
+            <option value="Honey">Honey</option>
+            <option value="Wet-Hulled (Giling Basah)">Wet-Hulled (Giling Basah)</option>
+            <option value="Anaerobic">Anaerobic</option>
+            <option value="Carbonic Maceration">Carbonic Maceration</option>
+            <option value="Co-Ferment / Infused">Co-Ferment / Infused</option>
+            <option value="Lainnya">Lainnya (tulis manual)</option>
+          </select>
+        </div>
+
+        <div class="field" id="processCustomWrap" style="display:none;">
+          <label for="processCustom">Nama Proses Lainnya</label>
+          <input id="processCustom" placeholder="cth. Black Honey / Thermal Shock" />
+        </div>
+
         <div class="grid-2">
           <div class="field">
             <label for="dose">Dose Kopi (g)</label>
@@ -314,6 +411,18 @@
         </div>
 
         <div class="ratio-hint" id="ratioHint">Rasio: 1 : -</div>
+
+        <div class="pours-box" id="poursSection">
+          <div class="pours-title">Tahapan Tuangan V60 (opsional)</div>
+          <div class="pour-header">
+            <span>Tahap</span>
+            <span>Air (g/ml)</span>
+            <span>Waktu</span>
+            <span></span>
+          </div>
+          <div id="pourRows"></div>
+          <button type="button" class="add-pour-btn" id="addPourBtn">+ Tambah Tuangan</button>
+        </div>
 
         <div class="grid-2">
           <div class="field">
@@ -349,8 +458,8 @@
         </div>
 
         <div class="field">
-          <label for="notes">Catatan Rasa & Pouring / Shot</label>
-          <textarea id="notes" placeholder="cth. Bloom 45g 0:30, pour ke 240g. Sweet, floral, clean."></textarea>
+          <label for="notes">Catatan Rasa & Catatan Tambahan</label>
+          <textarea id="notes" placeholder="cth. Sweet, floral, clean finish."></textarea>
         </div>
 
         <button class="primary" type="submit" id="submitBtn">Simpan Resep</button>
@@ -363,11 +472,21 @@
     <section class="card">
       <h2>Daftar Resep (<span id="count">0</span>)</h2>
       <div class="toolbar">
-        <input id="search" type="search" placeholder="Cari beans, grinder, roastery, rasa..." />
+        <input id="search" type="search" placeholder="Cari beans, proses, grinder, roastery, rasa..." />
         <select id="filterMethod">
           <option value="ALL">Semua Metode</option>
           <option value="V60">V60</option>
           <option value="Espresso">Espresso</option>
+        </select>
+        <select id="filterProcess">
+          <option value="ALL">Semua Proses</option>
+          <option value="Washed">Washed</option>
+          <option value="Natural">Natural</option>
+          <option value="Honey">Honey</option>
+          <option value="Wet-Hulled">Wet-Hulled / Giling Basah</option>
+          <option value="Anaerobic">Anaerobic</option>
+          <option value="Carbonic Maceration">Carbonic Maceration</option>
+          <option value="Co-Ferment">Co-Ferment / Infused</option>
         </select>
       </div>
 
@@ -386,6 +505,16 @@
   <script>
     const STORAGE_KEY = "coffee_recipes_v3";
     const THEME_KEY = "coffee_theme_v1";
+    const PRESET_PROCESSES = [
+      "",
+      "Washed",
+      "Natural",
+      "Honey",
+      "Wet-Hulled (Giling Basah)",
+      "Anaerobic",
+      "Carbonic Maceration",
+      "Co-Ferment / Infused"
+    ];
     let recipes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
     const el = (id) => document.getElementById(id);
@@ -446,9 +575,87 @@
       updateTimerUI(`Disalin (${formatted})`);
     });
 
+    // --- Tahapan Tuangan ---
+    const POUR_PLACEHOLDERS = [
+      { water: "45g", time: "0:30" },
+      { water: "120g", time: "1:00" },
+      { water: "180g", time: "1:30" },
+      { water: "240g", time: "2:00" }
+    ];
+
+    function getDefaultPours() {
+      return [
+        { stage: "Bloom", water: "", time: "" },
+        { stage: "Tuangan 1", water: "", time: "" },
+        { stage: "Tuangan 2", water: "", time: "" },
+        { stage: "Tuangan 3", water: "", time: "" }
+      ];
+    }
+
+    function addPourRow(pour = null) {
+      const container = el("pourRows");
+      const idx = container.querySelectorAll(".pour-row").length;
+      const defaultStage = idx === 0 ? "Bloom" : `Tuangan ${idx}`;
+      const ph = POUR_PLACEHOLDERS[idx] || { water: "ml/g", time: "mm:ss" };
+
+      const row = document.createElement("div");
+      row.className = "pour-row";
+
+      const stageInput = document.createElement("input");
+      stageInput.type = "text";
+      stageInput.className = "pour-stage";
+      stageInput.placeholder = defaultStage;
+      stageInput.value = pour ? (pour.stage || "") : defaultStage;
+
+      const waterInput = document.createElement("input");
+      waterInput.type = "text";
+      waterInput.className = "pour-water";
+      waterInput.placeholder = ph.water;
+      waterInput.value = pour ? (pour.water || "") : "";
+
+      const timeInput = document.createElement("input");
+      timeInput.type = "text";
+      timeInput.className = "pour-time";
+      timeInput.placeholder = ph.time;
+      timeInput.value = pour ? (pour.time || "") : "";
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "pour-del";
+      delBtn.textContent = "×";
+      delBtn.title = "Hapus tuangan";
+      delBtn.addEventListener("click", () => row.remove());
+
+      row.append(stageInput, waterInput, timeInput, delBtn);
+      container.appendChild(row);
+    }
+
+    function setPourRows(pours = []) {
+      el("pourRows").innerHTML = "";
+      pours.forEach((p) => addPourRow(p));
+    }
+
+    function readPours() {
+      if (el("method").value !== "V60") return [];
+      return Array.from(el("pourRows").querySelectorAll(".pour-row"))
+        .map((row) => ({
+          stage: row.querySelector(".pour-stage").value.trim(),
+          water: row.querySelector(".pour-water").value.trim(),
+          time: row.querySelector(".pour-time").value.trim()
+        }))
+        .filter((p) => p.water || p.time);
+    }
+
+    el("addPourBtn").addEventListener("click", () => addPourRow());
+
     // --- Form & Storage ---
     function saveStorage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+    }
+
+    function toggleCustomProcess() {
+      const isCustom = el("process").value === "Lainnya";
+      el("processCustomWrap").style.display = isCustom ? "block" : "none";
     }
 
     function updateMethodLabels() {
@@ -458,11 +665,13 @@
         el("output").placeholder = "36";
         el("timeLabel").textContent = "Waktu Ekstraksi (detik)";
         el("brewTime").placeholder = "28s";
+        el("poursSection").style.display = "none";
       } else {
         el("outputLabel").textContent = "Air Seduh (ml)";
         el("output").placeholder = "240";
         el("timeLabel").textContent = "Total Waktu (mm:ss)";
         el("brewTime").placeholder = "02:45";
+        el("poursSection").style.display = "block";
       }
       updateRatio();
     }
@@ -478,7 +687,7 @@
     }
 
     function escapeHtml(str = "") {
-      return str.replace(/[&<>"']/g, (c) => ({
+      return String(str).replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
@@ -486,11 +695,14 @@
     function render() {
       const q = el("search").value.trim().toLowerCase();
       const filter = el("filterMethod").value;
+      const filterProc = el("filterProcess").value;
 
       const filtered = recipes.filter((r) => {
         const matchMethod = filter === "ALL" || r.method === filter;
-        const hay = `${r.beans} ${r.roastery} ${r.beanType} ${r.origin} ${r.grinderBrand || ""} ${r.grind || ""} ${r.notes}`.toLowerCase();
-        return matchMethod && (!q || hay.includes(q));
+        const matchProc = filterProc === "ALL" || (r.process || "").toLowerCase().includes(filterProc.toLowerCase());
+        const poursText = (r.pours || []).map((p) => `${p.stage} ${p.water} ${p.time}`).join(" ");
+        const hay = `${r.beans} ${r.roastery} ${r.beanType} ${r.process || ""} ${r.origin} ${r.grinderBrand || ""} ${r.grind || ""} ${poursText} ${r.notes}`.toLowerCase();
+        return matchMethod && matchProc && (!q || hay.includes(q));
       });
 
       el("count").textContent = filtered.length;
@@ -504,8 +716,22 @@
       list.innerHTML = filtered.map((r) => {
         const ratio = r.dose > 0 ? (r.output / r.dose).toFixed(1) : "-";
         const unit = r.method === "Espresso" ? "g" : "ml";
-        const beanInfo = [r.beanType, r.origin].filter(Boolean).join(" • ");
+        const beanInfo = [r.beanType, r.process, r.origin].filter(Boolean).join(" • ");
         const grinderInfo = [r.grinderBrand, r.grind].filter(Boolean).join(" ");
+        const poursHtml = (r.method === "V60" && Array.isArray(r.pours) && r.pours.length)
+          ? `<div class="pours-display">
+               <strong>Tahapan Tuangan:</strong>
+               <div class="pours-chips">
+                 ${r.pours.map((p) => {
+                   const detail = [
+                     p.water ? escapeHtml(p.water) : "",
+                     p.time ? `@ ${escapeHtml(p.time)}` : ""
+                   ].filter(Boolean).join(" ");
+                   return `<span class="pour-chip"><strong>${escapeHtml(p.stage || "Tuangan")}:</strong> ${detail}</span>`;
+                 }).join("")}
+               </div>
+             </div>`
+          : "";
         return `
           <article class="recipe">
             <div class="recipe-top">
@@ -529,6 +755,7 @@
               ${r.brewTime ? `<span><strong>Waktu:</strong> ${escapeHtml(r.brewTime)}</span>` : ""}
               <span><strong>Rating:</strong> ${"★".repeat(Number(r.rating) || 0)}</span>
             </div>
+            ${poursHtml}
             ${r.notes ? `<p class="notes">${escapeHtml(r.notes)}</p>` : ""}
           </article>
         `;
@@ -545,8 +772,20 @@
       el("roastery").value = r.roastery || "";
       el("beanType").value = r.beanType || "Arabica";
       el("origin").value = r.origin || "";
+
+      const proc = r.process || "";
+      if (PRESET_PROCESSES.includes(proc)) {
+        el("process").value = proc;
+        el("processCustom").value = "";
+      } else {
+        el("process").value = "Lainnya";
+        el("processCustom").value = proc;
+      }
+      toggleCustomProcess();
+
       el("dose").value = r.dose;
       el("output").value = r.output;
+      setPourRows(Array.isArray(r.pours) && r.pours.length ? r.pours : getDefaultPours());
       el("grinderBrand").value = r.grinderBrand || "";
       el("grind").value = r.grind || "";
       el("temp").value = r.temp || "";
@@ -570,6 +809,9 @@
     function resetForm() {
       form.reset();
       el("editId").value = "";
+      el("processCustom").value = "";
+      toggleCustomProcess();
+      setPourRows(getDefaultPours());
       el("formTitle").textContent = "Tambah Resep Baru";
       el("submitBtn").textContent = "Simpan Resep";
       el("cancelWrap").style.display = "none";
@@ -579,6 +821,11 @@
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const id = el("editId").value || String(Date.now());
+      const selectedProcess = el("process").value;
+      const processVal = selectedProcess === "Lainnya"
+        ? el("processCustom").value.trim()
+        : selectedProcess;
+
       const item = {
         id,
         method: el("method").value,
@@ -586,8 +833,10 @@
         roastery: el("roastery").value.trim(),
         beanType: el("beanType").value,
         origin: el("origin").value.trim(),
+        process: processVal,
         dose: parseFloat(el("dose").value),
         output: parseFloat(el("output").value),
+        pours: readPours(),
         grinderBrand: el("grinderBrand").value.trim(),
         grind: el("grind").value.trim(),
         temp: el("temp").value.trim(),
@@ -606,11 +855,13 @@
     });
 
     el("cancelEdit").addEventListener("click", resetForm);
+    el("process").addEventListener("change", toggleCustomProcess);
     el("method").addEventListener("change", updateMethodLabels);
     el("dose").addEventListener("input", updateRatio);
     el("output").addEventListener("input", updateRatio);
     el("search").addEventListener("input", render);
     el("filterMethod").addEventListener("change", render);
+    el("filterProcess").addEventListener("change", render);
 
     el("exportBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: "application/json" });
@@ -638,7 +889,9 @@
       e.target.value = "";
     });
 
+    toggleCustomProcess();
     updateMethodLabels();
+    setPourRows(getDefaultPours());
     render();
   </script>
 </body>
