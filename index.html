@@ -1,18 +1,37 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catatan Seduhan Kopi</title>
   <style>
     :root {
+      --bg: #14100e;
+      --card: #1f1916;
+      --surface: #28201c;
+      --ink: #f3ebe4;
+      --muted: #b3a296;
+      --accent: #c98e5b;
+      --accent-ink: #1b120c;
+      --border: #382d27;
+      --badge-bg: #33261e;
+      --danger-bg: #381b1d;
+      --danger-ink: #ff9fa3;
+      --danger-border: #6e3135;
+    }
+    html[data-theme="light"] {
       --bg: #f6f2ec;
       --card: #ffffff;
+      --surface: #faf6f1;
       --ink: #231914;
       --muted: #6e5d53;
       --accent: #6f4e37;
-      --accent-2: #b07d56;
+      --accent-ink: #ffffff;
       --border: #e5dcd2;
+      --badge-bg: #efe4d8;
+      --danger-bg: #fff2f0;
+      --danger-ink: #a61d24;
+      --danger-border: #ffccc7;
     }
     * { box-sizing: border-box; }
     body {
@@ -21,17 +40,35 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     header {
-      background: var(--ink);
-      color: #fff;
-      padding: 18px 20px;
+      background: #0d0a09;
+      color: #f3ebe4;
+      padding: 16px 20px;
       position: sticky;
       top: 0;
       z-index: 10;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header p { margin: 4px 0 0; font-size: 0.85rem; color: #dfd3c7; }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header p { margin: 3px 0 0; font-size: 0.82rem; color: #b8a699; }
+    .theme-btn {
+      width: auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .container {
       max-width: 980px;
       margin: 0 auto;
@@ -47,7 +84,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      box-shadow: 0 2px 8px rgba(35, 25, 20, 0.04);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     }
     h2 { margin: 0 0 12px; font-size: 1.05rem; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -64,15 +101,16 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       padding: 10px 11px;
-      background: #fff;
+      background: var(--surface);
       color: var(--ink);
     }
+    input::placeholder, textarea::placeholder { color: #87766b; }
     textarea { min-height: 74px; resize: vertical; }
     .field { margin-bottom: 10px; }
     .ratio-hint {
       font-size: 0.82rem;
-      background: #faf6f1;
-      border: 1px dashed var(--accent-2);
+      background: var(--surface);
+      border: 1px dashed var(--accent);
       border-radius: 10px;
       padding: 8px 10px;
       margin-bottom: 12px;
@@ -80,8 +118,9 @@
       font-weight: 600;
     }
     .timer-box {
-      background: #231914;
-      color: #fff;
+      background: #100c0a;
+      color: #f7efe8;
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 16px;
@@ -92,7 +131,7 @@
       align-items: center;
       margin-bottom: 8px;
       font-size: 0.82rem;
-      color: #dfd3c7;
+      color: var(--muted);
     }
     .timer-display {
       font-size: 2.1rem;
@@ -114,19 +153,19 @@
       border: none;
       cursor: pointer;
     }
-    .t-start { background: #c58b5b; color: #1b120d; }
-    .t-pause { background: #efe4d8; color: #231914; }
-    .t-reset { background: #3b2d26; color: #fff; }
-    .t-use { background: #5a7d5e; color: #fff; }
+    .t-start { background: var(--accent); color: var(--accent-ink); }
+    .t-pause { background: #3b2f28; color: #f3ebe4; }
+    .t-reset { background: #221a16; color: #d6c5b8; border: 1px solid var(--border); }
+    .t-use { background: #476b4c; color: #fff; }
     button.primary {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       border: none;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
     button.secondary {
-      background: #f5efe8;
+      background: var(--surface);
       color: var(--ink);
       border: 1px solid var(--border);
       cursor: pointer;
@@ -134,9 +173,9 @@
       padding: 8px 10px;
     }
     button.danger {
-      background: #fff2f0;
-      color: #a61d24;
-      border: 1px solid #ffccc7;
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border: 1px solid var(--danger-border);
       width: auto;
       padding: 6px 10px;
       font-size: 0.8rem;
@@ -155,7 +194,7 @@
     label.file-btn {
       display: inline-flex;
       align-items: center;
-      background: #f5efe8;
+      background: var(--surface);
       border: 1px solid var(--border);
       padding: 8px 10px;
       border-radius: 10px;
@@ -169,7 +208,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 13px;
-      background: #fffdfb;
+      background: var(--surface);
     }
     .recipe-top {
       display: flex;
@@ -183,7 +222,7 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
-      background: #efe4d8;
+      background: var(--badge-bg);
       color: var(--accent);
       margin-right: 6px;
     }
@@ -201,8 +240,11 @@
 </head>
 <body>
   <header>
-    <h1>Catatan Seduhan Kopi</h1>
-    <p>V60 & Espresso • Timer Seduh • Grinder • Origin & Roastery</p>
+    <div>
+      <h1>Catatan Seduhan Kopi</h1>
+      <p>V60 & Espresso • Timer Seduh • Grinder • Origin & Roastery</p>
+    </div>
+    <button class="theme-btn" type="button" id="themeBtn">☀️ Light</button>
   </header>
 
   <main class="container">
@@ -343,10 +385,23 @@
 
   <script>
     const STORAGE_KEY = "coffee_recipes_v3";
+    const THEME_KEY = "coffee_theme_v1";
     let recipes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
     const el = (id) => document.getElementById(id);
     const form = el("recipeForm");
+
+    // --- Theme ---
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      el("themeBtn").textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    el("themeBtn").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
 
     // --- Timer ---
     let elapsedSec = 0;
