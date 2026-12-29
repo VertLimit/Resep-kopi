@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catatan Seduhan Kopi</title>
+  <style>
+    :root {
+      --bg: #f6f2ec;
+      --card: #ffffff;
+      --ink: #231914;
+      --muted: #6e5d53;
+      --accent: #6f4e37;
+      --accent-2: #b07d56;
+      --border: #e5dcd2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 18px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; color: #dfd3c7; }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+    }
+    @media (min-width: 840px) {
+      .container { grid-template-columns: 375px 1fr; align-items: start; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(35, 25, 20, 0.04);
+    }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 11px;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { min-height: 74px; resize: vertical; }
+    .field { margin-bottom: 10px; }
+    .ratio-hint {
+      font-size: 0.82rem;
+      background: #faf6f1;
+      border: 1px dashed var(--accent-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .timer-box {
+      background: #231914;
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .timer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      color: #dfd3c7;
+    }
+    .timer-display {
+      font-size: 2.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      text-align: center;
+      margin: 4px 0 12px;
+    }
+    .timer-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .timer-btns button {
+      padding: 8px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .t-start { background: #c58b5b; color: #1b120d; }
+    .t-pause { background: #efe4d8; color: #231914; }
+    .t-reset { background: #3b2d26; color: #fff; }
+    .t-use { background: #5a7d5e; color: #fff; }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #f5efe8;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 8px 10px;
+    }
+    button.danger {
+      background: #fff2f0;
+      color: #a61d24;
+      border: 1px solid #ffccc7;
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .toolbar input { flex: 1 1 180px; }
+    .toolbar select { width: auto; min-width: 130px; }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .actions-row button, .actions-row label.file-btn { width: auto; }
+    label.file-btn {
+      display: inline-flex;
+      align-items: center;
+      background: #f5efe8;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin: 0;
+      color: var(--ink);
+    }
+    .recipe-list { display: grid; gap: 10px; }
+    .recipe {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      background: #fffdfb;
+    }
+    .recipe-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #efe4d8;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin: 8px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+    .notes { font-size: 0.92rem; margin: 6px 0 0; }
+    .empty { text-align: center; color: var(--muted); padding: 26px 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Catatan Seduhan Kopi</h1>
+    <p>V60 & Espresso • Timer Seduh • Origin & Roastery</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="timer-box">
+        <div class="timer-top">
+          <span>Timer Seduh</span>
+          <span id="timerStatus">Siap</span>
+        </div>
+        <div class="timer-display" id="timerDisplay">00:00</div>
+        <div class="timer-btns">
+          <button class="t-start" type="button" id="startBtn">Mulai</button>
+          <button class="t-pause" type="button" id="pauseBtn">Jeda</button>
+          <button class="t-reset" type="button" id="resetBtn">Reset</button>
+          <button class="t-use" type="button" id="useTimeBtn" title="Salin waktu ke form">Pakai</button>
+        </div>
+      </div>
+
+      <h2 id="formTitle">Tambah Resep Baru</h2>
+      <form id="recipeForm">
+        <input type="hidden" id="editId" />
+
+        <div class="field">
+          <label for="method">Metode Seduh</label>
+          <select id="method">
+            <option value="V60">V60 (Pour Over)</option>
+            <option value="Espresso">Espresso</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="beans">Nama Beans</label>
+            <input id="beans" required placeholder="cth. Gayo Honey" />
+          </div>
+          <div class="field">
+            <label for="roastery">Roastery</label>
+            <input id="roastery" placeholder="cth. Ruang Seduh" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="beanType">Jenis Beans</label>
+            <select id="beanType">
+              <option value="Arabica">Arabica</option>
+              <option value="Robusta">Robusta</option>
+              <option value="Blend">Blend</option>
+              <option value="Liberica">Liberica</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="origin">Asal / Origin</label>
+            <input id="origin" placeholder="cth. Aceh Gayo / Ethiopia" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="dose">Dose Kopi (g)</label>
+            <input id="dose" type="number" step="0.1" min="1" required placeholder="15" />
+          </div>
+          <div class="field">
+            <label id="outputLabel" for="output">Air Seduh (ml)</label>
+            <input id="output" type="number" step="0.1" min="1" required placeholder="240" />
+          </div>
+        </div>
+
+        <div class="ratio-hint" id="ratioHint">Rasio: 1 : -</div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="temp">Suhu (°C)</label>
+            <input id="temp" type="number" step="1" placeholder="93" />
+          </div>
+          <div class="field">
+            <label id="timeLabel" for="brewTime">Waktu (mm:ss)</label>
+            <input id="brewTime" placeholder="02:45" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="grind">Gilingan / Grind</label>
+            <input id="grind" placeholder="cth. Medium-Fine / 18 klik" />
+          </div>
+          <div class="field">
+            <label for="rating">Rating (1–5)</label>
+            <select id="rating">
+              <option value="5">5 ★</option>
+              <option value="4">4 ★</option>
+              <option value="3">3 ★</option>
+              <option value="2">2 ★</option>
+              <option value="1">1 ★</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notes">Catatan Rasa & Pouring / Shot</label>
+          <textarea id="notes" placeholder="cth. Bloom 45g 0:30, pour ke 240g. Sweet, floral, clean."></textarea>
+        </div>
+
+        <button class="primary" type="submit" id="submitBtn">Simpan Resep</button>
+        <div class="actions-row" id="cancelWrap" style="display:none;">
+          <button class="secondary" type="button" id="cancelEdit" style="width:100%;">Batal Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Daftar Resep (<span id="count">0</span>)</h2>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Cari beans, roastery, origin, rasa..." />
+        <select id="filterMethod">
+          <option value="ALL">Semua Metode</option>
+          <option value="V60">V60</option>
+          <option value="Espresso">Espresso</option>
+        </select>
+      </div>
+
+      <div class="recipe-list" id="recipeList"></div>
+
+      <div class="actions-row">
+        <button class="secondary" type="button" id="exportBtn">Export Backup (.json)</button>
+        <label class="file-btn">
+          Import Backup
+          <input type="file" id="importFile" accept=".json" hidden />
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "coffee_recipes_v2";
+    let recipes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    const el = (id) => document.getElementById(id);
+    const form = el("recipeForm");
+
+    // --- Timer ---
+    let elapsedSec = 0;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI(statusText) {
+      el("timerDisplay").textContent = formatTime(elapsedSec);
+      if (statusText) el("timerStatus").textContent = statusText;
+    }
+
+    el("startBtn").addEventListener("click", () => {
+      if (timerInterval) return;
+      updateTimerUI("Berjalan");
+      timerInterval = setInterval(() => {
+        elapsedSec += 1;
+        updateTimerUI();
+      }, 1000);
+    });
+
+    el("pauseBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      updateTimerUI("Dijeda");
+    });
+
+    el("resetBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      elapsedSec = 0;
+      updateTimerUI("Siap");
+    });
+
+    el("useTimeBtn").addEventListener("click", () => {
+      const formatted = formatTime(elapsedSec);
+      el("brewTime").value = el("method").value === "Espresso" ? `${elapsedSec}s` : formatted;
+      updateTimerUI(`Disalin (${formatted})`);
+    });
+
+    // --- Form & Storage ---
+    function saveStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+    }
+
+    function updateMethodLabels() {
+      const m = el("method").value;
+      if (m === "Espresso") {
+        el("outputLabel").textContent = "Yield Espresso (g)";
+        el("output").placeholder = "36";
+        el("timeLabel").textContent = "Waktu Ekstraksi (detik)";
+        el("brewTime").placeholder = "28s";
+      } else {
+        el("outputLabel").textContent = "Air Seduh (ml)";
+        el("output").placeholder = "240";
+        el("timeLabel").textContent = "Total Waktu (mm:ss)";
+        el("brewTime").placeholder = "02:45";
+      }
+      updateRatio();
+    }
+
+    function updateRatio() {
+      const dose = parseFloat(el("dose").value);
+      const out = parseFloat(el("output").value);
+      if (dose > 0 && out > 0) {
+        el("ratioHint").textContent = `Rasio: 1 : ${(out / dose).toFixed(1)}`;
+      } else {
+        el("ratioHint").textContent = "Rasio: 1 : -";
+      }
+    }
+
+    function escapeHtml(str = "") {
+      return str.replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function render() {
+      const q = el("search").value.trim().toLowerCase();
+      const filter = el("filterMethod").value;
+
+      const filtered = recipes.filter((r) => {
+        const matchMethod = filter === "ALL" || r.method === filter;
+        const hay = `${r.beans} ${r.roastery} ${r.beanType} ${r.origin} ${r.notes} ${r.grind}`.toLowerCase();
+        return matchMethod && (!q || hay.includes(q));
+      });
+
+      el("count").textContent = filtered.length;
+      const list = el("recipeList");
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">Belum ada resep yang cocok. Tambahkan di sebelah kiri.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((r) => {
+        const ratio = r.dose > 0 ? (r.output / r.dose).toFixed(1) : "-";
+        const unit = r.method === "Espresso" ? "g" : "ml";
+        const beanInfo = [r.beanType, r.origin].filter(Boolean).join(" • ");
+        return `
+          <article class="recipe">
+            <div class="recipe-top">
+              <div>
+                <span class="badge">${escapeHtml(r.method)}</span>
+                <strong>${escapeHtml(r.beans)}</strong>
+                ${r.roastery ? `<span style="color:var(--muted);font-size:0.86rem;">• ${escapeHtml(r.roastery)}</span>` : ""}
+                ${beanInfo ? `<div style="color:var(--accent);font-size:0.82rem;margin-top:3px;">${escapeHtml(beanInfo)}</div>` : ""}
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="secondary" style="width:auto;padding:6px 10px;" onclick="editRecipe('${r.id}')">Edit</button>
+                <button class="danger" onclick="deleteRecipe('${r.id}')">Hapus</button>
+              </div>
+            </div>
+            <div class="meta">
+              <span><strong>Dose:</strong> ${r.dose}g</span>
+              <span><strong>${r.method === "Espresso" ? "Yield" : "Air"}:</strong> ${r.output}${unit}</span>
+              <span><strong>Rasio:</strong> 1:${ratio}</span>
+              ${r.temp ? `<span><strong>Suhu:</strong> ${r.temp}°C</span>` : ""}
+              ${r.brewTime ? `<span><strong>Waktu:</strong> ${escapeHtml(r.brewTime)}</span>` : ""}
+              ${r.grind ? `<span><strong>Grind:</strong> ${escapeHtml(r.grind)}</span>` : ""}
+              <span><strong>Rating:</strong> ${"★".repeat(Number(r.rating) || 0)}</span>
+            </div>
+            ${r.notes ? `<p class="notes">${escapeHtml(r.notes)}</p>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.editRecipe = (id) => {
+      const r = recipes.find((x) => x.id === id);
+      if (!r) return;
+      el("editId").value = r.id;
+      el("method").value = r.method;
+      updateMethodLabels();
+      el("beans").value = r.beans;
+      el("roastery").value = r.roastery || "";
+      el("beanType").value = r.beanType || "Arabica";
+      el("origin").value = r.origin || "";
+      el("dose").value = r.dose;
+      el("output").value = r.output;
+      el("temp").value = r.temp || "";
+      el("brewTime").value = r.brewTime || "";
+      el("grind").value = r.grind || "";
+      el("rating").value = r.rating || "5";
+      el("notes").value = r.notes || "";
+      el("formTitle").textContent = "Edit Resep";
+      el("submitBtn").textContent = "Update Resep";
+      el("cancelWrap").style.display = "block";
+      updateRatio();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteRecipe = (id) => {
+      if (!confirm("Hapus resep ini?")) return;
+      recipes = recipes.filter((x) => x.id !== id);
+      saveStorage();
+      render();
+    };
+
+    function resetForm() {
+      form.reset();
+      el("editId").value = "";
+      el("formTitle").textContent = "Tambah Resep Baru";
+      el("submitBtn").textContent = "Simpan Resep";
+      el("cancelWrap").style.display = "none";
+      updateMethodLabels();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = el("editId").value || String(Date.now());
+      const item = {
+        id,
+        method: el("method").value,
+        beans: el("beans").value.trim(),
+        roastery: el("roastery").value.trim(),
+        beanType: el("beanType").value,
+        origin: el("origin").value.trim(),
+        dose: parseFloat(el("dose").value),
+        output: parseFloat(el("output").value),
+        temp: el("temp").value.trim(),
+        brewTime: el("brewTime").value.trim(),
+        grind: el("grind").value.trim(),
+        rating: el("rating").value,
+        notes: el("notes").value.trim(),
+      };
+
+      const idx = recipes.findIndex((x) => x.id === id);
+      if (idx >= 0) recipes[idx] = item;
+      else recipes.unshift(item);
+
+      saveStorage();
+      resetForm();
+      render();
+    });
+
+    el("cancelEdit").addEventListener("click", resetForm);
+    el("method").addEventListener("change", updateMethodLabels);
+    el("dose").addEventListener("input", updateRatio);
+    el("output").addEventListener("input", updateRatio);
+    el("search").addEventListener("input", render);
+    el("filterMethod").addEventListener("change", render);
+
+    el("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `resep-kopi-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    el("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!Array.isArray(data)) throw new Error("Format tidak valid");
+        recipes = data;
+        saveStorage();
+        render();
+        alert("Backup berhasil diimpor.");
+      } catch {
+        alert("Gagal mengimpor file JSON.");
+      }
+      e.target.value = "";
+    });
+
+    updateMethodLabels();
+    render();
+  </script>
+</body>
+</html>
