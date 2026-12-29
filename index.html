@@ -202,7 +202,7 @@
 <body>
   <header>
     <h1>Catatan Seduhan Kopi</h1>
-    <p>V60 & Espresso • Timer Seduh • Origin & Roastery</p>
+    <p>V60 & Espresso • Timer Seduh • Grinder • Origin & Roastery</p>
   </header>
 
   <main class="container">
@@ -275,6 +275,17 @@
 
         <div class="grid-2">
           <div class="field">
+            <label for="grinderBrand">Merk Grinder</label>
+            <input id="grinderBrand" placeholder="cth. Comandante / 1Zpresso" />
+          </div>
+          <div class="field">
+            <label for="grind">Nomor / Setting Grind</label>
+            <input id="grind" placeholder="cth. 18 klik / #4.2" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
             <label for="temp">Suhu (°C)</label>
             <input id="temp" type="number" step="1" placeholder="93" />
           </div>
@@ -284,21 +295,15 @@
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="grind">Gilingan / Grind</label>
-            <input id="grind" placeholder="cth. Medium-Fine / 18 klik" />
-          </div>
-          <div class="field">
-            <label for="rating">Rating (1–5)</label>
-            <select id="rating">
-              <option value="5">5 ★</option>
-              <option value="4">4 ★</option>
-              <option value="3">3 ★</option>
-              <option value="2">2 ★</option>
-              <option value="1">1 ★</option>
-            </select>
-          </div>
+        <div class="field">
+          <label for="rating">Rating (1–5)</label>
+          <select id="rating">
+            <option value="5">5 ★</option>
+            <option value="4">4 ★</option>
+            <option value="3">3 ★</option>
+            <option value="2">2 ★</option>
+            <option value="1">1 ★</option>
+          </select>
         </div>
 
         <div class="field">
@@ -316,7 +321,7 @@
     <section class="card">
       <h2>Daftar Resep (<span id="count">0</span>)</h2>
       <div class="toolbar">
-        <input id="search" type="search" placeholder="Cari beans, roastery, origin, rasa..." />
+        <input id="search" type="search" placeholder="Cari beans, grinder, roastery, rasa..." />
         <select id="filterMethod">
           <option value="ALL">Semua Metode</option>
           <option value="V60">V60</option>
@@ -337,7 +342,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "coffee_recipes_v2";
+    const STORAGE_KEY = "coffee_recipes_v3";
     let recipes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
     const el = (id) => document.getElementById(id);
@@ -429,7 +434,7 @@
 
       const filtered = recipes.filter((r) => {
         const matchMethod = filter === "ALL" || r.method === filter;
-        const hay = `${r.beans} ${r.roastery} ${r.beanType} ${r.origin} ${r.notes} ${r.grind}`.toLowerCase();
+        const hay = `${r.beans} ${r.roastery} ${r.beanType} ${r.origin} ${r.grinderBrand || ""} ${r.grind || ""} ${r.notes}`.toLowerCase();
         return matchMethod && (!q || hay.includes(q));
       });
 
@@ -445,6 +450,7 @@
         const ratio = r.dose > 0 ? (r.output / r.dose).toFixed(1) : "-";
         const unit = r.method === "Espresso" ? "g" : "ml";
         const beanInfo = [r.beanType, r.origin].filter(Boolean).join(" • ");
+        const grinderInfo = [r.grinderBrand, r.grind].filter(Boolean).join(" ");
         return `
           <article class="recipe">
             <div class="recipe-top">
@@ -463,9 +469,9 @@
               <span><strong>Dose:</strong> ${r.dose}g</span>
               <span><strong>${r.method === "Espresso" ? "Yield" : "Air"}:</strong> ${r.output}${unit}</span>
               <span><strong>Rasio:</strong> 1:${ratio}</span>
+              ${grinderInfo ? `<span><strong>Grinder:</strong> ${escapeHtml(grinderInfo)}</span>` : ""}
               ${r.temp ? `<span><strong>Suhu:</strong> ${r.temp}°C</span>` : ""}
               ${r.brewTime ? `<span><strong>Waktu:</strong> ${escapeHtml(r.brewTime)}</span>` : ""}
-              ${r.grind ? `<span><strong>Grind:</strong> ${escapeHtml(r.grind)}</span>` : ""}
               <span><strong>Rating:</strong> ${"★".repeat(Number(r.rating) || 0)}</span>
             </div>
             ${r.notes ? `<p class="notes">${escapeHtml(r.notes)}</p>` : ""}
@@ -486,9 +492,10 @@
       el("origin").value = r.origin || "";
       el("dose").value = r.dose;
       el("output").value = r.output;
+      el("grinderBrand").value = r.grinderBrand || "";
+      el("grind").value = r.grind || "";
       el("temp").value = r.temp || "";
       el("brewTime").value = r.brewTime || "";
-      el("grind").value = r.grind || "";
       el("rating").value = r.rating || "5";
       el("notes").value = r.notes || "";
       el("formTitle").textContent = "Edit Resep";
@@ -526,9 +533,10 @@
         origin: el("origin").value.trim(),
         dose: parseFloat(el("dose").value),
         output: parseFloat(el("output").value),
+        grinderBrand: el("grinderBrand").value.trim(),
+        grind: el("grind").value.trim(),
         temp: el("temp").value.trim(),
         brewTime: el("brewTime").value.trim(),
-        grind: el("grind").value.trim(),
         rating: el("rating").value,
         notes: el("notes").value.trim(),
       };
